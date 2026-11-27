@@ -1,10 +1,10 @@
 import asyncio
 import logging
 
-from app.database import async_session_factory
-from app.logging import setup_logging
-from app.outbox.worker import OutboxWorker
-from app.rabbitmq.connection import rabbitmq_connection
+from core.database.session import async_session_factory
+from core.logger import setup_logging
+from core.messaging.connection import rabbitmq_connection
+from workers.outbox import OutboxWorker
 
 setup_logging()
 

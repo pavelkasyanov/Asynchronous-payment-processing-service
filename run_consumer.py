@@ -2,8 +2,8 @@ import asyncio
 
 from faststream import FastStream
 
-from app.logging import setup_logging
-from app.rabbitmq.connection import rabbitmq_connection
+from core.logger import setup_logging
+from core.messaging.connection import rabbitmq_connection
 
 setup_logging()
 

@@ -81,7 +81,6 @@ env/
 .venv/
 
 # Docker
-Dockerfile
 .dockerignore
 
 # Database files (production)

@@ -5,7 +5,8 @@ from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from app.database import Base
+from core.config import get_settings
+from core.database import Base
 
 # this is the Alembic Config object
 cfg = context.config
@@ -13,10 +14,12 @@ cfg = context.config
 if cfg.config_file_name is not None:
     fileConfig(cfg.config_file_name)
 
+app_settings = get_settings()
+
 # Set database URL from environment or default
 db_url = cfg.get_main_option("sqlalchemy.url")
 if not db_url:
-    db_url = "postgresql+asyncpg://user:password@localhost:5432/payments"
+    db_url = app_settings.DATABASE_URL
 cfg.set_main_option("sqlalchemy.url", db_url)
 
 

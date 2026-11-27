@@ -44,7 +44,15 @@ def upgrade() -> None:
     op.create_table(
         "outbox",
         sa.Column("id", sa.Uuid(), nullable=False, primary_key=True),
-        sa.Column("payment_id", sa.Uuid(), sa.ForeignKey("payments.id"), nullable=False),
+        sa.Column(
+            "payment_id",
+            sa.Uuid(),
+            sa.ForeignKey(
+                "payments.id",
+                ondelete="CASCADE",
+            ),
+            nullable=False,
+        ),
         sa.Column("event_type", sa.String(length=100), nullable=False, default="payments.new"),
         sa.Column("payload", sa.JSON(), nullable=False),
         sa.Column("status", sa.String(length=20), nullable=False, default="new"),

@@ -30,12 +30,13 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
       - .etc/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
-      - .etc/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro  
+      - .etc/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 30s
 
   api:
     build: .
@@ -43,7 +44,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://user:password@postgres:5432/payments
+      DATABASE_URL: postgresql+asyncpg://user:password@postgres:5432/payments
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
       API_KEY: dev-key-change-in-production
     depends_on:
@@ -51,12 +52,38 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-    volumes:
-      - ./app:/app/app
-      - ./api:/app/api
-      - ./workers:/app/workers
-      - ./migrations:/app/migrations
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command:
+      - /bin/sh
+      - -c
+      - |
+        alembic upgrade heads &&
+        exec uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+
+  outbox_worker:
+    build: .
+    container_name: outbox-worker
+    environment:
+      DATABASE_URL: postgresql+asyncpg://user:password@postgres:5432/payments
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    command: python3 run_outbox_worker.py
+
+  consumer:
+    build: .
+    container_name: consumer
+    environment:
+      DATABASE_URL: postgresql+asyncpg://user:password@postgres:5432/payments
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    command: python3 run_consumer.py
 
 volumes:
   pgdata:

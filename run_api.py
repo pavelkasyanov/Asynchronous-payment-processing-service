@@ -1,20 +1,23 @@
 from uvicorn import Config, Server
 
-from app.logging import setup_logging
-from app.main import app
+from api.main import app
+from core.config import get_settings
+from core.logger import setup_logging
 
 setup_logging()
 
 if __name__ == "__main__":
+    settings = get_settings()
+
     config = Config(
         app=app,
-        host="0.0.0.0",
-        port=8000,
-        log_level="info",
+        host=settings.APP_HOST,
+        port=settings.APP_PORT,
+        log_level=settings.LOG_LEVEL.lower(),
         reload=True,
     )
 
     server = Server(config=config)
     print("Starting Payment Processing API Server...")
-    
+
     server.run()

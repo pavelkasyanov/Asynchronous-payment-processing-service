@@ -18,3 +18,5 @@ faststream[redis,rabbit]==0.7.9
 python-dotenv==1.0.1
 aiofiles==24.1.0
 ruff
+httpx==0.29.0
+tenacity==9.2.1
