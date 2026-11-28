@@ -53,5 +53,8 @@ class PaymentService:
 
     async def get_payment(self, payment_id: UUID) -> Payment | None:
         payment = await self._db.get(Payment, payment_id)
+
         if not payment:
             raise PaymentNotFoundError("Payment not found")
+
+        return payment

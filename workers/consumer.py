@@ -18,8 +18,6 @@ settings = get_settings()
 
 logger = logging.getLogger(__name__)
 
-RETRY_KEY_HEADER_NAME = "x-retry-count"
-
 broker: RabbitMQConnection = rabbitmq_connection
 
 

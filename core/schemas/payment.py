@@ -21,9 +21,13 @@ class PaymentCreate(PaymentData):
     pass
 
 
-class PaymentResponse(BaseModel):
+class PaymentCreateResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, serialization_alias="payment_id")
     status: str = Field(default="pending")
     created_at: datetime
+
+class PaymentDetailResponse(PaymentCreateResponse, PaymentData):
+    processed_at: datetime
+    idempotency_key: uuid.UUID
