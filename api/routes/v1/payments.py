@@ -6,7 +6,7 @@ from fastapi import APIRouter, Header, Path
 
 from api.deps.services import PaymentServiceDep
 from core.config import get_settings
-from core.schemas.payment import PaymentCreate, PaymentResponse
+from core.schemas.payment import PaymentCreate, PaymentDetailResponse, PaymentCreateResponse
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ settings = get_settings()
 @router.post(
     "/",
     status_code=202,
-    response_model=PaymentResponse,
+    response_model=PaymentCreateResponse,
     summary="Create a new payment",
     description="Creating a new payment with idempotency verification",
 )
@@ -34,7 +34,7 @@ async def create_payment(
 
 @router.get(
     "/{payment_id}",
-    response_model=PaymentResponse,
+    response_model=PaymentDetailResponse,
     summary="Get payment info",
     description="Returns detailed information about the payment",
 )
@@ -45,4 +45,5 @@ async def get_payment(
     ],
     service: PaymentServiceDep,
 ):
-    return await service.get_payment(payment_id)
+    result = await service.get_payment(payment_id)
+    return result

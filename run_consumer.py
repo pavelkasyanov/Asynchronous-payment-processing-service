@@ -4,6 +4,7 @@ from faststream import FastStream
 
 from core.logger import setup_logging
 from core.messaging.connection import rabbitmq_connection
+from workers import consumer  # noqa
 
 setup_logging()
 
